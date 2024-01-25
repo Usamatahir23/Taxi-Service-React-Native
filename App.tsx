@@ -34,15 +34,12 @@ export default function App() {
   const [pickupTime, setPickupTime] = useState(new Date());
   const [ownerOrderid, setOwnerOrderid] = useState("");
   const [userId, setUserId] = useState("");
-  const [passengerOrderId, setPassengerOrderId] = useState("");
   const [ownerAddress, setOwnerAddress] = useState("");
   const [ownerHours, setOwnerHours] = useState("00");
   const [ownerMinutes, setOwnerMinutes] = useState("00");
-  const [passengerAddress, setPassengerAddress] = useState("");
-  const [passengerHours, setPassengerHours] = useState("00");
-  const [passengerMinutes, setPassengerMinutes] = useState("00");
-  const [matches, setMatches] = useState("");
   const [isRegistered, setIsRegistered] = useState(false);
+  const [ownerMatches, setOwnerMatches] = useState("");
+  const [ownerWait, setOwnerWait] = useState("0");
 
   const getUserPermission = async () => {
     let { status } = await Location.requestForegroundPermissionsAsync();
@@ -69,7 +66,10 @@ export default function App() {
 
   const makePassengerRequest = async () => {
     try {
-      const formattedStartTime = pickupTime.toISOString();
+      const startTime = new Date();
+      startTime.setHours(parseInt(ownerHours));
+      startTime.setMinutes(parseInt(ownerMinutes));
+      const formattedStartTime = startTime.toISOString();
       const formattedEndTime = "";
 
       const response = await TaxiService.postOrders(
@@ -77,11 +77,10 @@ export default function App() {
         formattedStartTime,
         formattedEndTime,
         "1",
-        passengerAddress
+        ownerAddress
       );
-
       if (response.status === "success") {
-        setPassengerOrderId(response.data.id);
+        setOwnerOrderid(response.data.id);
       } else {
         console.error("Failed to make request", response);
       }
@@ -91,15 +90,15 @@ export default function App() {
   };
 
   const cancelPassengerRequest = async () => {
-    if (!passengerOrderId) {
+    if (!ownerOrderid) {
       console.error("No passenger order ID available for cancellation.");
       return;
     }
 
     try {
-      const response = await TaxiService.deleteOrders(userId, passengerOrderId);
+      const response = await TaxiService.deleteOrders(userId, ownerOrderid);
       if (response.status === "success") {
-        setPassengerOrderId("");
+        setOwnerOrderid("");
       } else {
         console.error("Failed to cancel passenger request", response);
       }
@@ -112,7 +111,7 @@ export default function App() {
     try {
       const response = await TaxiService.getMatches(userId);
       if (response.status === "success") {
-        setMatches(response.data);
+        setOwnerMatches(response.data);
       } else {
         console.error("Failed to fetch owner matches");
       }
@@ -150,12 +149,12 @@ export default function App() {
           <Button title="Make" onPress={makePassengerRequest} />
           <Button title="Cancel" onPress={cancelPassengerRequest} />
           <Button title="Matches" onPress={fetchOwnerMatches} />
-          <Text style={styles.matches}>Matches: {matches}</Text>
+          <Text style={styles.matches}>Matches: {ownerMatches}</Text>
 
           {/* Passenger Request Section */}
           <RideRequest
             userId={userId}
-            onMatchFound={(matchData) => setMatches(matchData)}
+            onMatchFound={(matchData) => setOwnerMatches(matchData)}
           />
         </View>
       )}
