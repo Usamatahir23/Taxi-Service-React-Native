@@ -212,7 +212,10 @@ export default function App() {
           <Text style={styles.matches}>Matches: {matches}</Text>
 
           {/* Passenger Request Section */}
-          <RideRequest userId={userId} onMatchFound={setMatches} />
+          <RideRequest
+            userId={userId}
+            onMatchFound={(matchData) => setMatches(matchData)}
+          />
         </View>
       )}
     </SafeAreaView>

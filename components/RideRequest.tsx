@@ -3,6 +3,7 @@ import { View, Button, Text } from "react-native";
 import AddressPicker from "./AddressPicker";
 import TimePicker from "./TimePicker";
 import { postOrders } from "../libraries/TaxiService";
+import * as Location from "expo-location";
 
 type RideRequestProps = {
   userId: string;
@@ -17,15 +18,29 @@ const RideRequest = ({ userId, onMatchFound }: RideRequestProps) => {
   const handleRequestRide = async () => {
     try {
       const time = `${hours}:${minutes}`;
-      await postOrders(userId, time, "", "1", address);
-      alert("Ride request sent");
+      const response = await postOrders(userId, time, "", "1", address);
+      if (response.status === "success") {
+        alert("Ride request sent");
+
+        onMatchFound(response.matchData);
+      } else {
+        console.error("Failed to make request", response);
+      }
     } catch (error) {
       alert(error);
     }
   };
 
-  const handleAddressClick = () => {
-    // This can be left empty
+  const handleAddressClick = async () => {
+    let { status } = await Location.requestForegroundPermissionsAsync();
+    if (status !== "granted") {
+      alert("Permission to access location was denied");
+      return;
+    }
+
+    let location = await Location.getCurrentPositionAsync({});
+    const { latitude, longitude } = location.coords;
+    setAddress(`Latitude: ${latitude}, Longitude: ${longitude}`);
   };
 
   return (
