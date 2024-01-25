@@ -50,11 +50,10 @@ export default function App() {
       throw new Error("Permission to access location was denied");
     }
   };
-
-  const handleUserRegister = (userId: string) => {
-    setUserId(userId);
+  const handleUserRegister = (newUserId: string) => {
+    setUserId(newUserId);
     setIsRegistered(true);
-    registerUser();
+    console.log("User registered successfully:", newUserId);
   };
 
   const setCurrentLocation = async () => {
@@ -109,64 +108,6 @@ export default function App() {
     }
   };
 
-  const registerUser = async () => {
-    try {
-      const response = await TaxiService.registerUser(userId);
-      if (response.status === "success") {
-        console.log("User registered successfully:", response);
-      } else {
-        console.error("Failed to register user:", response);
-      }
-    } catch (error) {
-      console.error("Error registering user:", error);
-    }
-  };
-
-  const makeOwnerOffer = async () => {
-    try {
-      const offerDetails = {
-        userid: userId,
-        start: `${
-          new Date().toISOString().split("T")[0]
-        }T${ownerHours}:${ownerMinutes}:00`,
-        end: "",
-        type: "0",
-        address: ownerAddress,
-      };
-      const response = await TaxiService.postOrders(
-        offerDetails.userid,
-        offerDetails.start,
-        offerDetails.end,
-        offerDetails.type,
-        offerDetails.address
-      );
-      if (response.status === "success") {
-        setOwnerOrderid(response.data.id);
-      } else {
-        console.error("Failed to make owner offer");
-      }
-    } catch (error) {
-      console.error("Error making owner offer:", error);
-    }
-  };
-
-  const cancelOwnerOffer = async () => {
-    if (!ownerOrderid) {
-      console.error("No owner order ID available for cancellation.");
-      return;
-    }
-    try {
-      const response = await TaxiService.deleteOrders(userId, ownerOrderid);
-      if (response.status === "success") {
-        setOwnerOrderid("");
-      } else {
-        console.error("Failed to cancel owner offer");
-      }
-    } catch (error) {
-      console.error("Error cancelling owner offer:", error);
-    }
-  };
-
   const fetchOwnerMatches = async () => {
     try {
       const response = await TaxiService.getMatches(userId);
@@ -206,8 +147,8 @@ export default function App() {
             onChangeHours={setOwnerHours}
             onChangeMinutes={setOwnerMinutes}
           />
-          <Button title="Make" onPress={makeOwnerOffer} />
-          <Button title="Cancel" onPress={cancelOwnerOffer} />
+          <Button title="Make" onPress={makePassengerRequest} />
+          <Button title="Cancel" onPress={cancelPassengerRequest} />
           <Button title="Matches" onPress={fetchOwnerMatches} />
           <Text style={styles.matches}>Matches: {matches}</Text>
 

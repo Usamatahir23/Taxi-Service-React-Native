@@ -70,22 +70,6 @@ export async function postOrders(
   return checkResponse(json)[0];
 }
 
-export async function registerUser(userid: string): Promise<any> {
-  const response = await fetch(`https://localhost:3000/users`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ userid }),
-  });
-
-  if (!response.ok) {
-    const message = "An error has occurred: " + response.status;
-    throw new Error(message);
-  }
-  return await response.json();
-}
-
 /**
  * Deletes an order from the service
  *

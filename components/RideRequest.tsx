@@ -18,7 +18,7 @@ const RideRequest = ({ userId, onMatchFound }: RideRequestProps) => {
   const handleRequestRide = async () => {
     try {
       const time = `${hours}:${minutes}`;
-      const response = await postOrders(userId, time, "", "1", address);
+      const response = await postOrders(userId, time, time, "1", address);
       if (response.status === "success") {
         alert("Ride request sent");
 
