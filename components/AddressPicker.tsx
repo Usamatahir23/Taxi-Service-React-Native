@@ -6,7 +6,7 @@
  * Change log
  * 3/10/23 CThomson Intial version
  */
-
+import * as Location from "expo-location";
 import {
   View,
   Button,
@@ -15,14 +15,39 @@ import {
   GestureResponderEvent,
 } from "react-native";
 
+import * as NominatimService from "../libraries/NominatimService";
+
 type AddressPickerProps = {
   label: string;
   address: string;
-  onClick: (event: GestureResponderEvent) => void;
+  onClick: () => void;
   onChangeAddress: (text: string) => void;
 };
 
 export default function AddressPicker(props: AddressPickerProps) {
+  const getLocation = async () => {
+    let { status } = await Location.requestForegroundPermissionsAsync();
+    if (status !== "granted") {
+      alert("Permission to access location was denied");
+      return;
+    }
+    let location = await Location.getCurrentPositionAsync({});
+    NominatimService.getLocationAddress(
+      location.coords.latitude,
+      location.coords.longitude
+    )
+      .then((address) => {
+        props.onChangeAddress(address);
+      })
+      .catch((error) => {
+        alert("Error getting address: " + error);
+      });
+    const address = await NominatimService.getLocationAddress(
+      location.coords.latitude,
+      location.coords.longitude
+    );
+    props.onChangeAddress(address);
+  };
   return (
     <View style={styles.container}>
       <TextInput
@@ -32,7 +57,7 @@ export default function AddressPicker(props: AddressPickerProps) {
         value={props.address}
         onChangeText={props.onChangeAddress}
       />
-      <Button title="Set current location" onPress={props.onClick} />
+      <Button title="Use GPS" onPress={props.onClick} />
     </View>
   );
 }

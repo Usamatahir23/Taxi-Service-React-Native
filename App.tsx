@@ -27,6 +27,8 @@ import * as Location from "expo-location";
 import AddressPicker from "./components/AddressPicker";
 import TimePicker from "./components/TimePicker";
 import * as TaxiService from "./libraries/TaxiService";
+import UserRegistration from "./components/UserRegistration";
+import RideRequest from "./components/RideRequest";
 
 export default function App() {
   const [pickupTime, setPickupTime] = useState(new Date());
@@ -40,12 +42,19 @@ export default function App() {
   const [passengerHours, setPassengerHours] = useState("00");
   const [passengerMinutes, setPassengerMinutes] = useState("00");
   const [matches, setMatches] = useState("");
+  const [isRegistered, setIsRegistered] = useState(false);
 
   const getUserPermission = async () => {
     let { status } = await Location.requestForegroundPermissionsAsync();
     if (status !== "granted") {
       throw new Error("Permission to access location was denied");
     }
+  };
+
+  const handleUserRegister = (userId: string) => {
+    setUserId(userId);
+    setIsRegistered(true);
+    registerUser();
   };
 
   const setCurrentLocation = async () => {
@@ -173,44 +182,39 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.paragraph}>Owner Offer</Text>
-      <AddressPicker
-        label="Waiting Address"
-        address={ownerAddress}
-        onChangeAddress={setOwnerAddress}
-        onClick={setCurrentLocation}
-      />
-      <TimePicker
-        label="Start to Wait at (24hrs)"
-        hours={ownerHours}
-        minutes={ownerMinutes}
-        onChangeHours={setOwnerHours}
-        onChangeMinutes={setOwnerMinutes}
-      />
-      <Button title="Make" onPress={makeOwnerOffer} />
-      <Button title="Cancel" onPress={cancelOwnerOffer} />
-      <Button title="Matches" onPress={fetchOwnerMatches} />
-      <Text style={styles.matches}>Matches: {matches}</Text>
+      {!isRegistered ? (
+        // User Registration View
+        <View>
+          <Text style={styles.paragraph}>User Registration</Text>
+          <UserRegistration onRegister={handleUserRegister} />
+        </View>
+      ) : (
+        // Main Application View after Registration
+        <View>
+          {/* Owner Offer Section */}
+          <Text style={styles.paragraph}>Owner Offer</Text>
+          <AddressPicker
+            label="Waiting Address"
+            address={ownerAddress}
+            onChangeAddress={setOwnerAddress}
+            onClick={setCurrentLocation}
+          />
+          <TimePicker
+            label="Start to Wait at (24hrs)"
+            hours={ownerHours}
+            minutes={ownerMinutes}
+            onChangeHours={setOwnerHours}
+            onChangeMinutes={setOwnerMinutes}
+          />
+          <Button title="Make" onPress={makeOwnerOffer} />
+          <Button title="Cancel" onPress={cancelOwnerOffer} />
+          <Button title="Matches" onPress={fetchOwnerMatches} />
+          <Text style={styles.matches}>Matches: {matches}</Text>
 
-      <Text style={styles.paragraph}>Passenger Request</Text>
-      <AddressPicker
-        label="Pickup Address"
-        address={passengerAddress}
-        onChangeAddress={setPassengerAddress}
-        onClick={setCurrentLocation}
-      />
-      <TimePicker
-        label="Pickup Time"
-        hours={passengerHours}
-        minutes={passengerMinutes}
-        onChangeHours={setPassengerHours}
-        onChangeMinutes={setPassengerMinutes}
-      />
-      <Button title="Request Ride" onPress={makePassengerRequest} />
-      <Button title="Cancel Request" onPress={cancelPassengerRequest} />
-
-      <Text style={styles.paragraph}>User Registration</Text>
-      <Button title="Register" onPress={registerUser} />
+          {/* Passenger Request Section */}
+          <RideRequest userId={userId} onMatchFound={setMatches} />
+        </View>
+      )}
     </SafeAreaView>
   );
 }
